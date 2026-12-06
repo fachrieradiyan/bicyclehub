@@ -1,0 +1,613 @@
+{
+  "info": {
+    "name": "Bicycle Hub API",
+    "_postman_id": "bicycle-hub-api-collection",
+    "description": "Complete REST API collection for Bicycle Hub - Aplikasi Jual Beli Sepeda Bekas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "TOKEN_PEMBELI",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "TOKEN_PENJUAL",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "TOKEN_ADMIN",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Pembeli",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Pembeli\",\n  \"email\": \"budi@gmail.com\",\n  \"password\": \"password123\",\n  \"no_hp\": \"081234567890\",\n  \"alamat\": \"Jl. Sudirman No. 123, Jakarta\",\n  \"role\": \"pembeli\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/register",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Register Penjual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Andi Penjual\",\n  \"email\": \"andi@gmail.com\",\n  \"password\": \"password123\",\n  \"no_hp\": \"081234567891\",\n  \"alamat\": \"Jl. Thamrin No. 456, Jakarta\",\n  \"role\": \"penjual\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/register",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Admin System\",\n  \"email\": \"admin@bicyclehub.com\",\n  \"password\": \"admin123\",\n  \"no_hp\": \"081234567892\",\n  \"alamat\": \"Kantor Bicycle Hub\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/register",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Pembeli",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('TOKEN_PEMBELI', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@gmail.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/login",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Penjual",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('TOKEN_PENJUAL', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"andi@gmail.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/login",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('TOKEN_ADMIN', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bicyclehub.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/auth/login",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/categories",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Get Category by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/categories/1",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "categories", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bicycles",
+      "item": [
+        {
+          "name": "Get All Bicycles (Public)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/bicycles",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "bicycles"]
+            }
+          }
+        },
+        {
+          "name": "Search Bicycles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/bicycles?search=roadbike",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "bicycles"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "roadbike"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filter by Category",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/bicycles?category_id=1",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "bicycles"],
+              "query": [
+                {
+                  "key": "category_id",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Bicycle Detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{BASE_URL}}/api/bicycles/1",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "bicycles", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Seller Bicycles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PENJUAL}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/seller/bicycles",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "seller", "bicycles"]
+            }
+          }
+        },
+        {
+          "name": "Create Bicycle (Penjual)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PENJUAL}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "nama_sepeda",
+                  "value": "Roadbike Polygon Strattos S7",
+                  "type": "text"
+                },
+                {
+                  "key": "deskripsi",
+                  "value": "Roadbike carbon full set Shimano 105, kondisi terawat, baru pakai 6 bulan",
+                  "type": "text"
+                },
+                {
+                  "key": "harga",
+                  "value": "8500000",
+                  "type": "text"
+                },
+                {
+                  "key": "kondisi",
+                  "value": "bekas_baik",
+                  "type": "text"
+                },
+                {
+                  "key": "foto_sepeda",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/bicycles",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "bicycles"]
+            }
+          }
+        },
+        {
+          "name": "Update Bicycle (Penjual)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PENJUAL}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama_sepeda",
+                  "value": "Roadbike Polygon Strattos S7 Updated",
+                  "type": "text"
+                },
+                {
+                  "key": "harga",
+                  "value": "7500000",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/bicycles/1",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "bicycles", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Bicycle (Penjual)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PENJUAL}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/bicycles/1",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "bicycles", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order (Pembeli)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PEMBELI}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bicycle_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/orders",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "orders"]
+            }
+          }
+        },
+        {
+          "name": "Get Buyer Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PEMBELI}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/orders/buyer",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "orders", "buyer"]
+            }
+          }
+        },
+        {
+          "name": "Get Seller Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PENJUAL}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/orders/seller",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "orders", "seller"]
+            }
+          }
+        },
+        {
+          "name": "Confirm Order (Penjual)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PENJUAL}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/orders/1/confirm",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "orders", "1", "confirm"]
+            }
+          }
+        },
+        {
+          "name": "Complete Order (Pembeli)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PEMBELI}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/orders/1/complete",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "orders", "1", "complete"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Upload Payment Proof (Pembeli)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_PEMBELI}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "order_id",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "bukti_pembayaran",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/payments",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "payments"]
+            }
+          }
+        },
+        {
+          "name": "Get All Payments (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_ADMIN}}"
+              }
+            ],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/payments",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "admin", "payments"]
+            }
+          }
+        },
+        {
+          "name": "Verify Payment - Valid (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_ADMIN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"valid\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/payments/1/verify",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "admin", "payments", "1", "verify"]
+            }
+          }
+        },
+        {
+          "name": "Verify Payment - Reject (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{TOKEN_ADMIN}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ditolak\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/payments/1/verify",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "admin", "payments", "1", "verify"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
