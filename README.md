@@ -1,387 +1,346 @@
-# Bicycle Hub - REST API Backend
+# 🚴 Bicycle Hub - Backend API
 
-Backend REST API untuk aplikasi jual beli sepeda bekas menggunakan Node.js, Express.js, dan MySQL.
+Backend API untuk aplikasi jual beli sepeda bekas dengan sistem pembayaran terintegrasi.
 
-## 📋 Daftar Isi
+## 📋 Deskripsi
 
-- [Fitur](#fitur)
-- [Teknologi](#teknologi)
-- [Struktur Database](#struktur-database)
-- [Instalasi](#instalasi)
-- [Konfigurasi](#konfigurasi)
-- [Menjalankan Aplikasi](#menjalankan-aplikasi)
-- [API Endpoints](#api-endpoints)
-- [Alur Proses](#alur-proses)
+Bicycle Hub adalah REST API berbasis Express.js dan MySQL untuk marketplace sepeda bekas yang mendukung:
+- Multi-role user (Admin, Penjual, Pembeli)
+- CRUD produk sepeda dengan upload gambar
+- Sistem order dan tracking status
+- Payment verification oleh admin
+- Authentication dengan JWT
 
-## ✨ Fitur
+---
 
-- **Autentikasi & Autorisasi**
-  - Register dan Login dengan JWT
-  - Role-based access control (Pembeli, Penjual, Admin)
-  
-- **Manajemen Sepeda**
-  - CRUD sepeda dengan upload foto
-  - Filter berdasarkan kategori
-  - Pencarian berdasarkan nama
-  
-- **Sistem Pemesanan**
-  - Pembeli dapat memesan sepeda
-  - Penjual konfirmasi pesanan
-  - Tracking status pesanan
-  
-- **Sistem Pembayaran**
-  - Upload bukti pembayaran
-  - Verifikasi pembayaran oleh admin
-  - Penyelesaian transaksi
+## 🌿 Branch Structure
 
-## 🛠 Teknologi
+### `main` (default)
+Branch utama untuk production-ready code.
 
-- **Node.js** - Runtime environment
-- **Express.js** - Web framework
-- **MySQL** - Database
-- **JWT** - Authentication
-- **bcryptjs** - Password hashing
-- **Multer** - File upload
-- **dotenv** - Environment variables
+### `fitur-backend`
+Branch untuk development backend features:
+- Complete REST API
+- Authentication & Authorization
+- Role-based access control
+- Image upload handling
+- Payment system
+- Order management
 
-## 🗄 Struktur Database
+---
 
-### Tabel `users`
-```sql
-CREATE TABLE users (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  nama VARCHAR(100) NOT NULL,
-  email VARCHAR(100) UNIQUE NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  no_hp VARCHAR(20) NOT NULL,
-  alamat TEXT NOT NULL,
-  role ENUM('pembeli', 'penjual', 'admin') NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
+## 🚀 Quick Start
 
-### Tabel `categories`
-```sql
-CREATE TABLE categories (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  nama_kategori VARCHAR(50) NOT NULL,
-  deskripsi TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
+### Prerequisites
+- Node.js v14+
+- MySQL Database (Aiven Cloud atau Local)
+- npm atau yarn
 
-### Tabel `bicycles`
-```sql
-CREATE TABLE bicycles (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  category_id INT NOT NULL,
-  seller_id INT NOT NULL,
-  nama_sepeda VARCHAR(100) NOT NULL,
-  deskripsi TEXT NOT NULL,
-  harga DECIMAL(10,2) NOT NULL,
-  kondisi ENUM('baru', 'bekas_baik', 'bekas_rusak') NOT NULL,
-  foto_sepeda VARCHAR(255) NOT NULL,
-  status_stok ENUM('tersedia', 'dipesan', 'terjual') DEFAULT 'tersedia',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (category_id) REFERENCES categories(id),
-  FOREIGN KEY (seller_id) REFERENCES users(id)
-);
-```
+### Installation
 
-### Tabel `orders`
-```sql
-CREATE TABLE orders (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  bicycle_id INT NOT NULL,
-  buyer_id INT NOT NULL,
-  total_harga DECIMAL(10,2) NOT NULL,
-  status_pesanan ENUM('menunggu_konfirmasi_penjual', 'menunggu_pembayaran', 
-                      'menunggu_verifikasi_admin', 'diproses_dikirim', 'selesai') 
-                      DEFAULT 'menunggu_konfirmasi_penjual',
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (bicycle_id) REFERENCES bicycles(id),
-  FOREIGN KEY (buyer_id) REFERENCES users(id)
-);
-```
-
-### Tabel `payments`
-```sql
-CREATE TABLE payments (
-  id INT PRIMARY KEY AUTO_INCREMENT,
-  order_id INT NOT NULL,
-  bukti_pembayaran VARCHAR(255) NOT NULL,
-  status_pembayaran ENUM('pending', 'valid', 'ditolak') DEFAULT 'pending',
-  uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  verified_at TIMESTAMP NULL,
-  FOREIGN KEY (order_id) REFERENCES orders(id)
-);
-```
-
-### Data Kategori Awal
-```sql
-INSERT INTO categories (nama_kategori, deskripsi) VALUES
-('Roadbike', 'Sepeda balap dengan ban tipis untuk kecepatan tinggi'),
-('Gravelbike', 'Sepeda serbaguna untuk jalan aspal dan tanah'),
-('Fixed Gear', 'Sepeda dengan gear tetap tanpa rem'),
-('BMX', 'Sepeda kecil untuk akrobat dan freestyle'),
-('Mountain Bike', 'Sepeda gunung dengan suspensi untuk medan off-road'),
-('Folding Bike', 'Sepeda lipat yang mudah dibawa dan disimpan');
-```
-
-## 📦 Instalasi
-
-1. Clone repository ini
+1. Clone repository:
 ```bash
-git clone <repository-url>
-cd backend-bicycle
+git clone https://github.com/fachrieradiyan/bicyclehub.git
+cd bicyclehub
+git checkout fitur-backend
 ```
 
-2. Install dependencies
+2. Install dependencies:
 ```bash
 npm install
 ```
 
-3. Buat file `.env` dari `.env.example`
+3. Setup environment variables:
 ```bash
 cp .env.example .env
+# Edit .env dengan database credentials Anda
 ```
 
-4. Edit file `.env` dengan konfigurasi database Anda
-
-## ⚙️ Konfigurasi
-
-Edit file `.env`:
-
-```env
-# Server Configuration
-PORT=3000
-NODE_ENV=development
-
-# Database Configuration (Aiven MySQL)
-DB_HOST=your-mysql-host.aivencloud.com
-DB_PORT=3306
-DB_USER=your-database-user
-DB_PASSWORD=your-database-password
-DB_NAME=bicycle_hub
-
-# JWT Secret
-JWT_SECRET=your-very-secret-jwt-key-change-this-in-production
-
-# SSL Configuration (Optional - set to true if using Aiven with SSL)
-DB_SSL=false
-```
-
-## 🚀 Menjalankan Aplikasi
-
-### Development Mode
+4. Import database:
 ```bash
-npm run dev
+# Import schema dan data awal
+mysql -u username -p database_name < database.sql
+mysql -u username -p database_name < seed_data.sql
 ```
 
-### Production Mode
+5. Run server:
 ```bash
 npm start
+# atau development mode:
+npm run dev
 ```
 
 Server akan berjalan di `http://localhost:3000`
 
-## 📡 API Endpoints
+---
+
+## 📚 API Documentation
+
+### Base URL
+```
+http://localhost:3000/api
+```
 
 ### Authentication
-
-#### Register
-```http
-POST /api/auth/register
-Content-Type: application/json
-
-{
-  "nama": "John Doe",
-  "email": "john@example.com",
-  "password": "password123",
-  "no_hp": "081234567890",
-  "alamat": "Jl. Example No. 123",
-  "role": "pembeli"
-}
+Gunakan JWT token di header:
+```
+Authorization: Bearer <your_token>
 ```
 
-#### Login
-```http
-POST /api/auth/login
-Content-Type: application/json
+### Endpoints
 
-{
-  "email": "john@example.com",
-  "password": "password123"
-}
-```
+#### Auth
+- `POST /api/auth/register` - Register user baru
+- `POST /api/auth/login` - Login user
 
-### Categories
+#### Bicycles
+- `GET /api/bicycles` - Get semua sepeda (public)
+- `GET /api/bicycles/:id` - Get detail sepeda
+- `GET /api/bicycles/seller/bicycles` - Get sepeda milik penjual (auth)
+- `POST /api/bicycles` - Create sepeda baru (penjual only)
+- `PUT /api/bicycles/:id` - Update sepeda (penjual only)
+- `DELETE /api/bicycles/:id` - Delete sepeda (penjual only)
 
-#### Get All Categories
-```http
-GET /api/categories
-```
+#### Orders
+- `POST /api/orders` - Create order baru (pembeli)
+- `GET /api/orders/buyer` - Get order pembeli (pembeli)
+- `GET /api/orders/seller` - Get order penjual (penjual)
+- `PUT /api/orders/:id/confirm` - Konfirmasi order (penjual)
+- `PUT /api/orders/:id/complete` - Selesaikan order (pembeli)
 
-#### Get Category by ID
-```http
-GET /api/categories/:id
+#### Payments
+- `POST /api/payments` - Upload bukti bayar (pembeli)
+- `GET /api/admin/payments` - Get semua payment (admin)
+- `PUT /api/admin/payments/:id/verify` - Verify payment (admin)
+
+#### Categories
+- `GET /api/categories` - Get semua kategori
+
+Lihat file `API_TESTING.md` untuk detail lengkap.
+
+---
+
+## 🗄️ Database Schema
+
+### Users
+```sql
+- id (PK)
+- nama
+- email (unique)
+- password (hashed)
+- no_hp
+- alamat
+- role (admin/penjual/pembeli)
 ```
 
 ### Bicycles
-
-#### Get All Bicycles (Public)
-```http
-GET /api/bicycles
-GET /api/bicycles?search=roadbike
-GET /api/bicycles?category_id=1
-```
-
-#### Get Bicycle Detail (Public)
-```http
-GET /api/bicycles/:id
-```
-
-#### Get Seller's Bicycles (Penjual only)
-```http
-GET /api/seller/bicycles
-Authorization: Bearer <token>
-```
-
-#### Create Bicycle (Penjual only)
-```http
-POST /api/bicycles
-Authorization: Bearer <token>
-Content-Type: multipart/form-data
-
-category_id: 1
-nama_sepeda: "Roadbike Carbon"
-deskripsi: "Sepeda roadbike full carbon"
-harga: 5000000
-kondisi: "bekas_baik"
-foto_sepeda: <file>
-```
-
-#### Update Bicycle (Penjual owner only)
-```http
-PUT /api/bicycles/:id
-Authorization: Bearer <token>
-Content-Type: multipart/form-data
-
-nama_sepeda: "Roadbike Carbon Updated"
-harga: 4500000
-foto_sepeda: <file> (optional)
-```
-
-#### Delete Bicycle (Penjual owner only)
-```http
-DELETE /api/bicycles/:id
-Authorization: Bearer <token>
+```sql
+- id (PK)
+- seller_id (FK → users)
+- category_id (FK → categories)
+- nama_sepeda
+- merek
+- deskripsi
+- harga
+- kondisi
+- foto_sepeda
+- status_stok (tersedia/dipesan/terjual)
 ```
 
 ### Orders
-
-#### Create Order (Pembeli only)
-```http
-POST /api/orders
-Authorization: Bearer <token>
-Content-Type: application/json
-
-{
-  "bicycle_id": 1
-}
-```
-
-#### Get Buyer's Orders (Pembeli only)
-```http
-GET /api/orders/buyer
-Authorization: Bearer <token>
-```
-
-#### Get Seller's Orders (Penjual only)
-```http
-GET /api/orders/seller
-Authorization: Bearer <token>
-```
-
-#### Confirm Order (Penjual only)
-```http
-PUT /api/orders/:id/confirm
-Authorization: Bearer <token>
-```
-
-#### Complete Order (Pembeli only)
-```http
-PUT /api/orders/:id/complete
-Authorization: Bearer <token>
+```sql
+- id (PK)
+- buyer_id (FK → users)
+- bicycle_id (FK → bicycles)
+- total_harga
+- status_pesanan (enum)
 ```
 
 ### Payments
-
-#### Upload Payment Proof (Pembeli only)
-```http
-POST /api/payments
-Authorization: Bearer <token>
-Content-Type: multipart/form-data
-
-order_id: 1
-bukti_pembayaran: <file>
+```sql
+- id (PK)
+- order_id (FK → orders)
+- bukti_pembayaran
+- status_pembayaran (pending/verified/rejected)
 ```
 
-#### Get All Payments (Admin only)
-```http
-GET /api/admin/payments
-Authorization: Bearer <token>
+### Categories
+```sql
+- id (PK)
+- nama_kategori
+- deskripsi
 ```
 
-#### Verify Payment (Admin only)
-```http
-PUT /api/admin/payments/:id/verify
-Authorization: Bearer <token>
-Content-Type: application/json
+---
 
-{
-  "status": "valid"
-}
+## 🔐 Security
+
+- Passwords di-hash dengan bcrypt
+- JWT untuk authentication
+- Role-based authorization
+- Input validation & sanitization
+- File upload dengan Multer (image only)
+- CORS enabled untuk Flutter web
+- **PENTING:** File `.env` tidak di-commit ke repo (berisi credentials)
+
+---
+
+## 📁 Project Structure
+
+```
+backend bicycle/
+├── config/
+│   └── db.js              # Database connection
+├── controllers/
+│   ├── authController.js
+│   ├── bicycleController.js
+│   ├── orderController.js
+│   ├── paymentController.js
+│   └── categoryController.js
+├── middleware/
+│   ├── authMiddleware.js  # JWT verification
+│   └── uploadMiddleware.js # Multer config
+├── routes/
+│   ├── authRoutes.js
+│   ├── bicycleRoutes.js
+│   ├── orderRoutes.js
+│   ├── paymentRoutes.js
+│   └── categoryRoutes.js
+├── uploads/               # Uploaded images
+├── server.js              # Entry point
+├── package.json
+├── database.sql           # DB schema
+└── seed_data.sql          # Sample data
 ```
 
-## 🔄 Alur Proses
+---
 
-### Alur Transaksi Normal
+## 🛠️ Tech Stack
 
-1. **Pembeli** memesan sepeda → Status: `menunggu_konfirmasi_penjual`
-2. **Penjual** konfirmasi pesanan → Status: `menunggu_pembayaran` | Stok: `dipesan`
-3. **Pembeli** upload bukti pembayaran → Status: `menunggu_verifikasi_admin`
-4. **Admin** verifikasi pembayaran → Status: `diproses_dikirim`
-5. **Pembeli** konfirmasi penerimaan → Status: `selesai` | Stok: `terjual`
+- **Runtime:** Node.js
+- **Framework:** Express.js
+- **Database:** MySQL (Aiven Cloud)
+- **Authentication:** JWT (jsonwebtoken)
+- **Password Hashing:** bcrypt
+- **File Upload:** Multer
+- **CORS:** cors
+- **Environment:** dotenv
+- **Database Client:** mysql2
 
-### Status Pesanan
+---
 
-- `menunggu_konfirmasi_penjual` - Pesanan baru dibuat, menunggu penjual
-- `menunggu_pembayaran` - Penjual sudah konfirmasi, pembeli harus bayar
-- `menunggu_verifikasi_admin` - Bukti pembayaran sudah diupload, menunggu admin
-- `diproses_dikirim` - Pembayaran valid, pesanan diproses
-- `selesai` - Transaksi selesai
+## 🧪 Testing
 
-### Status Stok Sepeda
+Gunakan Thunder Client, Postman, atau curl untuk testing API.
 
-- `tersedia` - Sepeda bisa dipesan
-- `dipesan` - Sedang dalam proses transaksi
-- `terjual` - Sudah terjual
+Import Postman collection dari `postman_collection.json`.
 
-### Role & Akses
+Contoh test dengan curl:
+```bash
+# Register
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"nama":"Test User","email":"test@test.com","password":"password123","no_hp":"08123456789","alamat":"Jakarta","role":"pembeli"}'
 
-- **Pembeli**: Memesan sepeda, upload pembayaran, selesaikan transaksi
-- **Penjual**: Kelola sepeda, konfirmasi pesanan
-- **Admin**: Verifikasi pembayaran
+# Login
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@test.com","password":"password123"}'
 
-## 📝 Catatan
+# Get bicycles
+curl http://localhost:3000/api/bicycles
+```
 
-- Semua endpoint yang memerlukan autentikasi harus menyertakan header `Authorization: Bearer <token>`
-- File upload maksimal 5MB
-- Format gambar yang diterima: JPG, JPEG, PNG
-- Password minimal 6 karakter
-- Email harus unik dalam sistem
+---
+
+## 🚦 Order Flow
+
+```
+1. Pembeli pesan sepeda
+   ↓ status: menunggu_pembayaran
+
+2. Pembeli upload bukti bayar
+   ↓ status: menunggu_verifikasi_admin
+
+3. Admin verify payment
+   ↓ status: menunggu_konfirmasi_penjual
+
+4. Penjual konfirmasi & kirim
+   ↓ status: diproses_dikirim
+
+5. Pembeli konfirmasi diterima
+   ↓ status: selesai
+```
+
+---
+
+## 📝 Environment Variables
+
+Buat file `.env` dengan isi:
+
+```env
+# Server
+PORT=3000
+NODE_ENV=development
+
+# Database
+DB_HOST=your_mysql_host
+DB_PORT=3306
+DB_USER=your_db_user
+DB_PASSWORD=your_db_password
+DB_NAME=bicycle_hub
+
+# JWT
+JWT_SECRET=your_super_secret_key_here
+JWT_EXPIRES_IN=7d
+
+# Upload
+MAX_FILE_SIZE=5242880
+```
+
+---
+
+## 🤝 Contributing
+
+1. Fork repository
+2. Create feature branch: `git checkout -b fitur-nama-fitur`
+3. Commit changes: `git commit -m 'Add some feature'`
+4. Push to branch: `git push origin fitur-nama-fitur`
+5. Create Pull Request ke branch `main`
+
+---
 
 ## 📄 License
 
-MIT License
+MIT License - bebas digunakan untuk project pribadi atau komersial.
+
+---
+
+## 👨‍💻 Author
+
+**Fachrie Radiyan**
+- GitHub: [@fachrieradiyan](https://github.com/fachrieradiyan)
+
+---
+
+## 📞 Support
+
+Jika ada bug atau pertanyaan, silakan buat Issue di GitHub repository.
+
+---
+
+## 🎯 Roadmap
+
+- [ ] Unit testing dengan Jest
+- [ ] CI/CD pipeline
+- [ ] Docker containerization
+- [ ] API rate limiting
+- [ ] Email notification
+- [ ] SMS notification via Twilio
+- [ ] Admin dashboard web
+- [ ] Logging dengan Winston
+- [ ] API documentation dengan Swagger
+
+---
+
+**Happy Coding! 🚀**
